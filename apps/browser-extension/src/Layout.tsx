@@ -1,6 +1,11 @@
+import { useState } from "react";
 import { House, RefreshCw, Settings, X } from "lucide-react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 
+import {
+  BookmarkSearchInput,
+  BookmarkSearchResults,
+} from "./components/BookmarkSearch";
 import { HeaderIconButton, PopupHeader } from "./components/PopupHeader";
 import { buttonVariants } from "./components/ui/button";
 import Spinner from "./Spinner";
@@ -10,6 +15,8 @@ import usePluginSettings from "./utils/settings";
 export default function Layout() {
   const navigate = useNavigate();
   const { settings, isLoaded } = usePluginSettings();
+  const [search, setSearch] = useState("");
+  const searchQuery = search.trim();
 
   if (!isLoaded) {
     return (
@@ -25,7 +32,15 @@ export default function Layout() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PopupHeader>
+      <PopupHeader
+        search={
+          <BookmarkSearchInput
+            value={search}
+            onChange={setSearch}
+            serverAddress={settings.address}
+          />
+        }
+      >
         <a
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
@@ -54,7 +69,16 @@ export default function Layout() {
           <X className="size-4" />
         </HeaderIconButton>
       </PopupHeader>
-      <Outlet />
+      {searchQuery && (
+        <BookmarkSearchResults
+          query={searchQuery}
+          serverAddress={settings.address}
+        />
+      )}
+      {/* Stays mounted so that searching doesn't interrupt a save. */}
+      <div className={cn(searchQuery && "hidden")}>
+        <Outlet />
+      </div>
     </div>
   );
 }

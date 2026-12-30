@@ -6,10 +6,12 @@ import { Button } from "./ui/button";
 export function PopupHeader({
   title,
   onBack,
+  search,
   children,
 }: {
   title?: string;
   onBack?: () => void;
+  search?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
@@ -31,6 +33,7 @@ export function PopupHeader({
       ) : (
         <Logo className="ml-1 h-6" />
       )}
+      {search}
       <div className="ml-auto flex items-center gap-0.5">{children}</div>
     </div>
   );
